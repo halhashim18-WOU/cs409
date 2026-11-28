@@ -1,6 +1,7 @@
 using HW2.Web.DAL.Abstract;
 using HW2.Web.Data;
 using HW2.Web.Models;
+using HW2.Web.Models.Dtos;
 using Microsoft.EntityFrameworkCore;
 
 namespace HW2.Web.DAL.Concrete;
@@ -101,5 +102,41 @@ public class ShowRepository : Repository<Show>, IShowRepository
             .ToList();
 
         return new DirectorShowSummary(director.FullName, showTitles);
+    }
+
+    // Find shows where the selected person has an ACTOR credit and return the HW3 display fields.
+    public async Task<IReadOnlyList<ActorShowResultDto>> ShowsForActorAsync(
+        int personId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _shows
+            .AsNoTracking()
+            .Where(show => show.Credits.Any(credit =>
+                credit.PersonId == personId &&
+                credit.Role.RoleName == "ACTOR"))
+            .OrderBy(show => show.ReleaseYear)
+            .ThenBy(show => show.Title)
+            .ThenBy(show => show.Id)
+            .Select(show => new ActorShowResultDto
+            {
+                Id = show.Id,
+                Title = show.Title,
+                Description = show.Description,
+                ShowType = show.ShowType.ShowTypeIdentifier,
+                AgeCertification = show.AgeCertification == null
+                    ? null
+                    : show.AgeCertification.CertificationIdentifier,
+                ReleaseYear = show.ReleaseYear,
+                Runtime = show.Runtime,
+                ImdbScore = show.ImdbScore,
+                TmdbScore = show.TmdbScore,
+                Directors = show.Credits
+                    .Where(credit => credit.Role.RoleName == "DIRECTOR")
+                    .Select(credit => credit.Person.FullName)
+                    .Distinct()
+                    .OrderBy(name => name)
+                    .ToList()
+            })
+            .ToListAsync(cancellationToken);
     }
 }

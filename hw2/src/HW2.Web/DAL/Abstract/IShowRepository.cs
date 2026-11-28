@@ -1,4 +1,5 @@
 using HW2.Web.Models;
+using HW2.Web.Models.Dtos;
 
 namespace HW2.Web.DAL.Abstract;
 
@@ -13,4 +14,8 @@ public interface IShowRepository : IRepository<Show>
     IReadOnlyList<string> AvailableGenres();
 
     DirectorShowSummary? DirectorWithMostShows();
+
+    Task<IReadOnlyList<ActorShowResultDto>> ShowsForActorAsync(
+        int personId,
+        CancellationToken cancellationToken = default);
 }
