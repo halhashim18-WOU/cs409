@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace HW2.Web.Controllers.Api;
 
 [ApiController]
-[Route("api/search")]
+[Route("api")]
 public class ActorsController : ControllerBase
 {
     private readonly IPersonRepository _personRepository;
@@ -16,7 +16,7 @@ public class ActorsController : ControllerBase
         _personRepository = personRepository;
     }
 
-    [HttpGet("actor")]
+    [HttpGet("search/actor")]
     [ProducesResponseType<PagedResultDto<ActorSearchResultDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResultDto<ActorSearchResultDto>>> Search(
@@ -30,5 +30,20 @@ public class ActorsController : ControllerBase
             cancellationToken);
 
         return Ok(results);
+    }
+
+    [HttpPut("actor")]
+    [ProducesResponseType<ActorSaveResultDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ActorSaveResultDto>> Save(
+        [FromBody] ActorSaveRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _personRepository.SaveActorAsync(
+            request.JustWatchPersonId,
+            request.FullName,
+            cancellationToken);
+
+        return Ok(result);
     }
 }
