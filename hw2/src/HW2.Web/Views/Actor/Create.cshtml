@@ -1,0 +1,39 @@
+@model HW2.Web.Models.ViewModels.ActorCreateViewModel
+
+@{
+    ViewData["Title"] = "Create or update actor";
+}
+
+<div class="col-md-6 col-lg-5 mx-auto py-3">
+    <h1 class="h4">Create or update actor</h1>
+    <p class="small text-body-secondary">
+        A new JustWatch ID creates an actor. An existing ID updates that actor's name.
+    </p>
+
+    @if (TempData["ActorSaveMessage"] is string message)
+    {
+        <div class="alert alert-success py-2" role="status">@message</div>
+    }
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+        <div class="mb-3">
+            <label asp-for="JustWatchPersonId" class="form-label"></label>
+            <input asp-for="JustWatchPersonId" class="form-control" />
+            <span asp-validation-for="JustWatchPersonId" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save actor</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

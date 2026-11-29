@@ -8,11 +8,50 @@ namespace HW2.Web.DAL.Concrete;
 
 public class PersonRepository : Repository<Person>, IPersonRepository
 {
+    private readonly StreamingDbContext _context;
     private readonly DbSet<Person> _people;
 
     public PersonRepository(StreamingDbContext context) : base(context)
     {
+        _context = context;
         _people = context.People;
+    }
+
+    public async Task<ActorSaveResultDto> SaveActorAsync(
+        int justWatchPersonId,
+        string fullName,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedName = string.Join(' ', fullName.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
+        var person = await _people.SingleOrDefaultAsync(
+            person => person.JustWatchPersonId == justWatchPersonId,
+            cancellationToken);
+        var created = person is null;
+
+        if (created)
+        {
+            person = new Person
+            {
+                JustWatchPersonId = justWatchPersonId,
+                FullName = normalizedName
+            };
+            _people.Add(person);
+        }
+        else
+        {
+            person!.FullName = normalizedName;
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new ActorSaveResultDto(
+            person.Id,
+            person.JustWatchPersonId,
+            person.FullName,
+            created);
     }
 
     public async Task<PagedResultDto<ActorSearchResultDto>> SearchActorsAsync(

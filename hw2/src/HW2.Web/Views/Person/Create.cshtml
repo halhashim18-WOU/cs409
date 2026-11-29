@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Responsive actor form";
+}
+
+<div class="col-md-6 col-lg-5 mx-auto py-3">
+    <h1 class="h4">Create or update actor</h1>
+    <p class="small text-body-secondary">
+        This version saves through the API without reloading the page.
+    </p>
+
+    <form id="person-create-form">
+        <div class="mb-3">
+            <label class="form-label" for="just-watch-person-id">JustWatch person ID</label>
+            <input id="just-watch-person-id"
+                   class="form-control"
+                   type="number"
+                   min="1"
+                   required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="actor-full-name">Actor name</label>
+            <input id="actor-full-name"
+                   class="form-control"
+                   type="text"
+                   maxlength="50"
+                   required />
+        </div>
+
+        <button id="person-create-submit" class="btn btn-primary" type="submit">Save actor</button>
+    </form>
+
+    <div id="person-create-result" class="mt-3" role="status" aria-live="polite"></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/person-create.js" asp-append-version="true"></script>
+}
